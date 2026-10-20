@@ -6,8 +6,9 @@ namespace StationTransport
     /// <summary>
     /// Speed and hold size for a fleet ship that isn't spawned. The game only computes these on
     /// a live <see cref="SpaceShip"/> (SpaceShip.CalculateShipStats), so this repeats the parts
-    /// that matter: hull, engines and cargo bays. Crew and character bonuses are left out, so the
-    /// numbers are on the low side.
+    /// that matter: hull, engines, cargo bays, and for the hold the Supervisor crew, which can
+    /// shrink it. Bonuses that only add (skills, equipment efficiency, difficulty) are left out, so
+    /// the numbers are on the low side and a ship is never loaded past its real hold.
     /// </summary>
     internal static class ShipEstimates
     {
@@ -34,6 +35,12 @@ namespace StationTransport
             return Mathf.Max(speed, MinSpeed);
         }
 
+        /// <summary>
+        /// The hold, as SpaceShip.CalculateShipStats sizes it: hull, cargo bays, then scaled by the
+        /// Supervisor crew's efficiency (never below 0.75). An understaffed ship has a smaller hold.
+        /// Equipment efficiency bonuses and difficulty bonuses only enlarge it, so leaving them out
+        /// keeps the estimate on the safe side.
+        /// </summary>
         public static int CargoSpace(PlayerFleetMember member)
         {
             ShipModelData model = member.ModelData();
@@ -41,7 +48,46 @@ namespace StationTransport
             {
                 return 0;
             }
-            return Mathf.RoundToInt(model.cargoSpace * (1f + EquipmentDB.GetEffect(Equipments(member), CargoSpaceEffect) / 100f));
+            int hold = Mathf.RoundToInt(model.cargoSpace * (1f + EquipmentDB.GetEffect(Equipments(member), CargoSpaceEffect) / 100f));
+            return Mathf.RoundToInt(hold * Mathf.Max(SupervisorEfficiency(member, model), MinCargoEfficiency));
+        }
+
+        private const float MinCargoEfficiency = 0.75f;
+
+        /// <summary>ShipCrew.CalculateEfficiency for the Supervisor post, without equipment bonuses.</summary>
+        private static float SupervisorEfficiency(PlayerFleetMember member, ShipModelData model)
+        {
+            const CrewPosition post = CrewPosition.Supervisor;
+            int required = model.GetRequiredCrew(post);
+            List<AssignedCrewMember> crew = member.shipData?.members ?? new List<AssignedCrewMember>();
+            float total = 0f;
+            int counted = 0;
+            foreach (AssignedCrewMember assigned in crew)
+            {
+                CrewMember person = assigned.position == post ? CrewDB.GetCrewMember(assigned.crewMemberID) : null;
+                if (person != null)
+                {
+                    total += person.GetSkillEfficiency(post, 1);
+                    counted++;
+                }
+            }
+            int divisor = required > counted ? required - counted : 0;
+            // A co-pilot with the skill helps too.
+            foreach (AssignedCrewMember assigned in crew)
+            {
+                CrewMember person = assigned.position == CrewPosition.Co_Pilot ? CrewDB.GetCrewMember(assigned.crewMemberID) : null;
+                if (person != null && person.GetSkillRank(post) >= 0)
+                {
+                    total += person.GetSkillEfficiency(post, required);
+                    counted++;
+                }
+            }
+            divisor += counted;
+            if (counted == 0)
+            {
+                return required == 0 ? 1f : 0.2f;
+            }
+            return total / divisor;
         }
 
         /// <summary>
