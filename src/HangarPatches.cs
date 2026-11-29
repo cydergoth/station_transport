@@ -29,7 +29,8 @@ namespace StationTransport
             HangarUI.OnSelect(__instance);
         }
 
-        [HarmonyPatch(typeof(Inventory), nameof(Inventory.DeselectItems))]
+        // The parameterless overload forwards to this one, so patching it covers every deselect.
+        [HarmonyPatch(typeof(Inventory), nameof(Inventory.DeselectItems), typeof(bool))]
         [HarmonyPostfix]
         private static void DeselectItemsPostfix()
         {
