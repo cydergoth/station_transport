@@ -4,7 +4,7 @@ Put your ships on **trade routes** between your own stations and friendly NPC st
 ships fly the route by themselves, through jump gates, and keep trading while you're elsewhere:
 they haul goods between your bases and buy and sell at NPC markets for you.
 
-> **Pre-release (0.1.0).** Seen working in a real game: ships flying a route through jump gates,
+> **Pre-release (0.1.1).** Seen working in a real game: ships flying a route through jump gates,
 > saving and loading routes, the Hangar buttons and the galaxy-map panel. Not yet seen working:
 > goods actually changing hands at each stop, the off-screen danger / emergency warp / repair
 > cycle, splitting and looping routes, and the translations. Back up `Save_Data` before trying
@@ -126,7 +126,7 @@ Star Valor BepInEx mods, skip to step 2.
 `BepInEx/LogOutput.log` should contain:
 
 ```
-[Info   :Station Transport] Station Transport 0.1.0 loaded
+[Info   :Station Transport] Station Transport 0.1.1 loaded
 ```
 
 and, after loading a save that has routes, `Loaded N trade routes and N route ships`. If the log
@@ -204,7 +204,7 @@ the text after each number. Please send corrections as a pull request or an issu
 ## Compatibility
 
 - Requires the Base Building DLC. The mod turns itself off in Arena mode.
-- Built against Star Valor 2.2.5a (Steam build 25793649, Unity 2019.4.41f1) and BepInEx 5.4.23.2.
+- Built against Star Valor 2.2.5e (Steam build 26820477, Unity 2019.4.41f1) and BepInEx 5.4.23.2.
 - Achievements are unaffected. The game has no mod detection, and this mod doesn't touch perks,
   stats or Steam.
 - Nothing new goes into the game's own save files. Route data lives in

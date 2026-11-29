@@ -13,7 +13,7 @@ namespace StationTransport
     {
         public const string Guid = "starvalor.stationtransport";
         public const string Name = "Station Transport";
-        public const string Version = "0.1.0";
+        public const string Version = "0.1.1";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<float> DockSeconds;
