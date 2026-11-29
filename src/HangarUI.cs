@@ -300,7 +300,8 @@ namespace StationTransport
             foreach (RouteShip ship in RouteStore.Ships)
             {
                 PlayerFleetMember member = RouteStore.FindMember(ship);
-                if (member != null && (inv.currStation == null || member.dockedStationID != inv.currStation.id))
+                if (member != null && (inv.currStation == null || member.dockedStationID != inv.currStation.id)
+                    && !ObjectFilter.IsFleetShipFiltered(member))
                 {
                     elsewhere.Add(member);
                 }
